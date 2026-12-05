@@ -57,10 +57,6 @@
 
             //PopulateAppt(ApptList);
 
-            ValidateInt();
-
-            ValidateDate();
-
             DisplayOwners(OwnerList);
 
             DisplayPets(PetList);
