@@ -1,27 +1,21 @@
 ﻿namespace ITP._136.FinalProject
 {
     using static System.Console;
-    using System.Globalization;
     internal class Program
     {
         /*  Final Project – Programming is FUN
         This program is intended to bridge the gap between ITP 136 and ITD 130. A main assignment in ITD 130 was a Vet Appointment
         database. This program accepts input for pet owners, pets, veterinarians, and creating appointments. Sample data is included
-        to test the display and connect pets to owners and pets and vets to appointments. The base class (Super Class) of Person
-        provides inherited properties with owner and vet. */
-
-        //Comments (20 points)
-        //Single-Line Comment on each method explaining what it does (10 points)
-
-        //Exception Handling (20 points)
-
+        to test the display output and connect pets to owners and pets and vets to appointments. The base class (Super Class) of Person
+        provides inherited properties to Owner and Vet. */
 
         static void Main(string[] args)
         {
-            List<Owner> OwnerList = new List<Owner>(); // declare new empty list of Owner objects
-            List<Vet> VetList = new List<Vet>();        // declare new empty list of Vet objects
-            List<Pet> PetList = new List<Pet>();        // declare new empty list of Pet objects
-            List<Appointment> ApptList = new List<Appointment>(); // declare new empty list of Appointment objects
+            List<Owner> OwnerList = new List<Owner>();              // declare new empty list of Owner objects
+            List<Vet> VetList = new List<Vet>();                    // declare new empty list of Vet objects
+            List<Pet> PetList = new List<Pet>();                    // declare new empty list of Pet objects
+            List<Appointment> ApptList = new List<Appointment>();   // declare new empty list of Appointment objects
+
             // sample data easier to see program work without user entering a LOT of data
             OwnerList.Add(new Owner("Mary", "Margaret", "345 House Lane", 15));
             OwnerList.Add(new Owner("Fred", "Flinstone", "456 Main Street", 27));
@@ -35,8 +29,8 @@
             VetList.Add(new Vet("Abbess", "Germaine", "100 Abbey Lane", 103));
             VetList.Add(new Vet("Brother", "Methuselah", "200 Mossflower Road", 104));
 
-            PetList.Add(new Pet("Binky", "Dog", 201, OwnerList[0]));    // List points to the index of Owner object to match pet to owner.  0 = Mary
-            PetList.Add(new Pet("Obe", "Bird", 202, OwnerList[1]));     // index 1 = Fred 
+            PetList.Add(new Pet("Binky", "Dog", 201, OwnerList[0]));    // retrieves an existing Owner reference using the list index
+            PetList.Add(new Pet("Obe", "Bird", 202, OwnerList[1]));
             PetList.Add(new Pet("Whiskers", "Cat", 203, OwnerList[2]));
             PetList.Add(new Pet("Matthias", "Mouse", 204, OwnerList[3]));
             PetList.Add(new Pet("Rocky", "Dog", 205, OwnerList[0]));
@@ -153,30 +147,74 @@
             }
         }
 
-        static void PopulateAppt(List<Appointment> ApptList) // (int apptID, DateTime apptDateTime, Pet apptPet, Vet apptVet, string apptReason)
+        static void PopulateAppt(List<Appointment> ApptList, List<Pet> PetList, List<Vet> VetList) // creates new appointments by linking existing Pet and Vet objects with user input
+            // (int apptID, DateTime apptDateTime, Pet apptPet, Vet apptVet, string apptReason)
         {
             WriteLine("How many Appointments do you need to create? ");
-            int apptCount = ValidateInt();
+            int apptCount = ValidateInt(); // variable to add corresponding number of appointments
 
-            for (int z = 0; z < apptCount; z++)
+            for (int z = 0; z < apptCount; z++) // loop to go through each addition of new Appt object
             {
+                Pet? apptPet = null; // declares a nullable Pet reference variable, null until while loop completes 
+                Vet? apptVet = null; // declares a nullable Vet reference variable, null until while loop completes
 
-                WriteLine("Please enter the Appointment Date: ");
-                DateTime apptDateTime = ValidateDate();
+                int apptID = ApptList.Max(a => a.ApptID) + 1; // adds one to the max existing apptID for next appointment
+
+                WriteLine("Please enter the Appointment Date: "); // prompts the user to enter a date and time for the appointment
+                DateTime apptDateTime = ValidateDate(); // goes to ValidateDate method to verify input
 
                 WriteLine("Please enter the Pet for the appointment: ");
-                // TODO Pet apptPet = ReadLine();
+                DisplayPets(PetList); // displays a list of existing pets
+                int petId = ValidateInt(); // assigns local scope int petId, held to match the list of shown pets in the foreach loop
+
+                while (apptPet == null) // repeats until apptPet references an existing Pet object
+                {
+                    foreach (Pet p in PetList) // loops through Pet objects in List
+                    {
+                        if (p.PetId == petId) // compares user input to existing p.PetId
+                        {
+                            WriteLine($"*** Pet {p.PetName} confirmed");  // Displays the pet name for appointment
+                            apptPet = p; // assigns looped matched referenced 'p' object to apptPet
+                        }
+                    }
+                    if (apptPet == null) // if apptPet = p was not assigned in previous foreach loop, prompts user for data entry again
+                    {
+                        WriteLine("Please enter a valid Pet ID: ");
+                        petId = ValidateInt();
+                    }
+                }
 
                 WriteLine("Please enter the Vet for the Pet appointment: ");
-                // TODO Vet apptVet = ReadLine();
+                DisplayVets(VetList); // displays the list of existing Vets
+                int vetId = ValidateInt(); // assigns local scope int VetId, held to match the list of shown vets in the foreach loop
 
-                WriteLine("Please enter the reason for the visit: ");
-                // TODO Owner petOwner = ReadLine();
-                // TODO Appointment a = new Appointment(apptID, apptDateTime, apptPet, apptReason);
+                while (apptVet == null) // repeats until apptVet reference and existing Vet object
+                {
+                    foreach (Vet v in VetList) // loops through Vet objects in List
+                    {
+                        if (v.EmpId == vetId) // compares user input to existing v.EmpId
+                        {
+                            apptVet = v;
+                            WriteLine($"*** Confirmed {v.FirstName} {v.LastName}");  // displays the Vet Name
+                        }
+                    }
+                    if (apptVet == null) // apptVet = v was not assigned in previous foreach loop, prompts user for data entry again
+                    {
+                        WriteLine("Please enter a valid Vet ID: ");
+                        vetId = ValidateInt();
+                    }
+                }
+                WriteLine("Please enter the reason for the visit: "); // enter a string of characters for visit reason
+                string apptReason = ReadLine();
 
-                // TODO ApptList.Add(a);
+                Appointment a = new Appointment(apptID, apptDateTime, apptPet, apptVet, apptReason); // creates new Appointment object
+                ApptList.Add(a); // adds object to the ApptList
+                WriteLine($"*** Pet {a.ApptPet.PetName} confirmed for {a.ApptDateTime} for {apptReason} "); // confirms pet name, dateTime, and reason for visit
             }
         }
+
+
+
 
         static int ValidateInt() // method for validating integer input from user
         {
@@ -190,24 +228,28 @@
                 integer = ReadLine();
                 valid = int.TryParse(integer, out validInt);
             }
-            return validInt;
+            return validInt; // returns a valid integer
         }
-        static DateTime ValidateDate()   // MM-dd-yyyy hh:mm
+        static DateTime ValidateDate()   // Validates date entered best approach is MM-dd-yyyy hh:mm format
         {
-            DateTime apptDate;
+            DateTime apptDate; // declare DateTime data type with apptDate as variable
             string date = ReadLine();
-            bool valid = DateTime.TryParse(date, out apptDate);
+            bool valid = DateTime.TryParse(date, out apptDate); // declares boolean valid while trying to parse user input as date format
 
-            while (!valid)
+            while (!valid) // loops until valid input is given 
             {
                 WriteLine("Please enter a proper date and time format, Such as 05-30-2027 12:30 PM : ");
                 date = ReadLine();
                 valid = DateTime.TryParse(date, out apptDate);
             }
-            return apptDate;
+            return apptDate; // returns DateTime apptDate to method that called it
         }
 
-        static void DisplayPets(List<Pet> PetList) //(string petName, string petSpecies, int petId, Owner petOwner)
+
+
+
+
+        static void DisplayPets(List<Pet> PetList) // display all pets and their associated owner information using PetOwner property 
         {
             WriteLine("Pets:");
             WriteLine("{0,15}{1,25}{2,10}{3,25}", "Name", "Species or Breed", "Pet Id", "Owner Name / Id");
@@ -218,7 +260,7 @@
             }
         }
 
-        static void DisplayOwners(List<Owner> OwnerList)
+        static void DisplayOwners(List<Owner> OwnerList) // displays list of pet owners
         {
             WriteLine("Owners: ");
             WriteLine("{0,15}{1,15}{2,30}{3,15}", "First Name", "Last Name", "Address", "OwnerId");
@@ -229,7 +271,7 @@
             }
         }
 
-        static void DisplayVets(List<Vet> VetList)
+        static void DisplayVets(List<Vet> VetList) // displays list of vets
         {
             WriteLine("Vets: ");
             WriteLine("{0,15}{1,15}{2,30}{3,15}", "First Name", "Last Name", "Address", "EmpId");
@@ -240,7 +282,7 @@
             }
         }
 
-        static void DisplayAppts(List<Appointment> ApptList)
+        static void DisplayAppts(List<Appointment> ApptList) // displays all appointments and associated ApptPet and ApptVet properties
         {
             WriteLine("Appointments: ");
             WriteLine("{0,10}{1,28}{2,18}{3,15}{4,40}", "Appt ID", "Appt Date", "Pet Name", "Vet Name", "Reason");
@@ -250,17 +292,18 @@
             }
         }
 
-        static void MainMenu(List<Owner> OwnerList, List<Pet> PetList, List<Vet> VetList, List<Appointment> ApptList)
+        static void MainMenu(List<Owner> OwnerList, List<Pet> PetList, List<Vet> VetList, List<Appointment> ApptList) // initializes lists, populates sample data, launches the main menu
         {
             while (true)
             {
-                try
+                try // handles exceptions during menu input and using switch cases
                 {
                     WriteLine("\n");
                     WriteLine("MAIN MENU  --  Please enter a number from the menu choices: ");
                     WriteLine("1-Add Owners,  2-Add Pets,  3-Add Vets,  4-Create Appointment");
                     WriteLine("5-View Owners, 6-View Pets, 7-View Vets, 8-View Appointments");
                     WriteLine("************************ 9- EXIT ****************************");
+                    WriteLine("\n");
                     int userChoice = Convert.ToInt32(ReadLine());
 
                     switch (userChoice)
@@ -278,7 +321,7 @@
                             break;
 
                         case 4:
-                            PopulateAppt(ApptList);
+                            PopulateAppt(ApptList, PetList, VetList);
                             break;
 
                         case 5:
@@ -305,11 +348,11 @@
                             break;
                     }
                 }
-                catch (FormatException e)
+                catch (FormatException e) // catches input that cannot be converted to an integer
                 {
                     WriteLine($"Please enter a valid selection. Exception caught : {e.Message}");
                 }
-                catch (OverflowException e)
+                catch (OverflowException e) // catches values larger than Int32 range
                 {
                     WriteLine($"Please enter a smaller integer. Exception caught : {e.Message}");
                 }
