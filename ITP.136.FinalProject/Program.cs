@@ -43,7 +43,7 @@
 
             WelcomePrompt();
 
-            MainMenu(OwnerList, PetList, VetList, ApptList); // pulls in initalized lists to use in MainMenu method
+            MainMenu(OwnerList, PetList, VetList, ApptList); // pulls in initalized and populated lists to use in MainMenu method
         }
 
         static void WelcomePrompt() // User greeting
@@ -132,7 +132,7 @@
                         if (o.OwnerId == ownerId) // If the owner's ID matches the user's entered ID,
                         {
                             WriteLine(o.FirstName + " " + o.LastName);  // display that owner's name.
-                            petOwner = o;       // Assigns the reference of the existing Owner object to petOwner.
+                            petOwner = o;       // assigns the reference of the existing Owner object to petOwner.
                         }
                     }
                     if (petOwner == null) // if petOwner is still null after foreach loop, prompts another iteration of entering data and rerunning the while loop
