@@ -47,15 +47,15 @@
             ApptList.Add(new Appointment(1004, new DateTime(2026, 12, 8, 10, 45, 0), PetList[0], VetList[3], "Follow-up examination"));
             ApptList.Add(new Appointment(1005, new DateTime(2026, 12, 10, 15, 30, 0), PetList[1], VetList[0], "Ear infection"));
 
-            WriteLine("Hello, World!");
+            WelcomePromt();
 
-            PopulateOwner(OwnerList);
+            //PopulateOwner(OwnerList);
 
-            PopulateVet(VetList);
+            //PopulateVet(VetList);
 
             PopulatePet(PetList, OwnerList);
 
-            PopulateAppt(ApptList);
+            //PopulateAppt(ApptList);
 
             ValidateInt();
 
@@ -70,6 +70,10 @@
             DisplayAppts(ApptList);
 
             ReadKey();
+        }
+        static void WelcomePromt()
+        {
+            WriteLine("Welcome to Mac's Medicine for Mutts and Meows");
         }
         static void PopulateOwner(List<Owner> OwnerList)  // pulls data in from user for a new object of Owner class; fn, ln,address, ownerId
         {
@@ -104,6 +108,42 @@
 
             Vet v = new Vet(fn, ln, address, empId);
             VetList.Add(v);
+        }
+        static void PopulatePet(List<Pet> PetList, List<Owner> OwnerList) // requests user data to populate a new Pet object; petName, petSpecies, petId, Owner petOwner
+        {
+            Owner? petOwner = null;
+
+            WriteLine("Please Enter the Pet's name: ");
+            string petName = ReadLine();
+
+            WriteLine("Please Enter the Pet's Species and/or Breed: ");
+            string petSpecies = ReadLine();
+
+            WriteLine("Please enter the Pet's Id: ");
+            int petId = ValidateInt();
+
+            WriteLine("Please Enter the OwnerId from Owner List: ");
+            DisplayOwners(OwnerList);
+            int ownerId = ValidateInt();
+
+            while (petOwner == null)
+            {
+                foreach (Owner o in OwnerList)
+                {
+                    if (o.OwnerId == ownerId) // If the owner's ID matches the user's entered ID,
+                    {
+                        WriteLine(o.FirstName + " " + o.LastName);  // display that owner's name.
+                        petOwner = o;       // Assigns the reference of the existing Owner object to petOwner.
+                    }
+                }
+                if (petOwner == null) // if petOwner is still null after foreach loop, prompts another iteration of entering data and rerunning the while loop
+                {
+                    WriteLine("Please enter a valid owner ID: ");
+                    ownerId = ValidateInt();
+                }
+            }
+            Pet p = new Pet(petName, petSpecies, petId, petOwner); // creates new Pet object
+            PetList.Add(p); // adds Pet object to existing list
         }
         static void PopulateAppt(List<Appointment> ApptList) // (int apptID, DateTime apptDateTime, Pet apptPet, Vet apptVet, string apptReason)
         {
