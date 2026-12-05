@@ -43,7 +43,7 @@
 
             WelcomePrompt();
 
-            MainMenu(OwnerList, PetList, VetList, ApptList);
+            MainMenu(OwnerList, PetList, VetList, ApptList); // pulls in initalized lists to use in MainMenu method
         }
 
         static void WelcomePrompt() // User greeting
@@ -188,7 +188,7 @@
                 DisplayVets(VetList); // displays the list of existing Vets
                 int vetId = ValidateInt(); // assigns local scope int VetId, held to match the list of shown vets in the foreach loop
 
-                while (apptVet == null) // repeats until apptVet reference and existing Vet object
+                while (apptVet == null) // repeats until apptVet references an existing Vet object
                 {
                     foreach (Vet v in VetList) // loops through Vet objects in List
                     {
@@ -254,7 +254,7 @@
             WriteLine("Pets:");
             WriteLine("{0,15}{1,25}{2,10}{3,25}", "Name", "Species or Breed", "Pet Id", "Owner Name / Id");
 
-            foreach (Pet p in PetList)
+            foreach (Pet p in PetList.OrderBy(pet => pet.PetName))
             {
                 WriteLine("{0,15}{1,25}{2,10}{3,25}", p.PetName, p.PetSpecies, p.PetId, p.PetOwner.FirstName + " " + p.PetOwner.LastName + " " + p.PetOwner.OwnerId);
             }
@@ -265,7 +265,7 @@
             WriteLine("Owners: ");
             WriteLine("{0,15}{1,15}{2,30}{3,15}", "First Name", "Last Name", "Address", "OwnerId");
 
-            foreach (Owner o in OwnerList)
+            foreach (Owner o in OwnerList.OrderBy(owner => owner.LastName))
             {
                 WriteLine("{0,15}{1,15}{2,30}{3,15}", o.FirstName, o.LastName, o.Address, o.OwnerId);
             }
@@ -276,7 +276,7 @@
             WriteLine("Vets: ");
             WriteLine("{0,15}{1,15}{2,30}{3,15}", "First Name", "Last Name", "Address", "EmpId");
 
-            foreach (Vet v in VetList)
+            foreach (Vet v in VetList.OrderBy(vet => vet.LastName))
             {
                 WriteLine("{0,15}{1,15}{2,30}{3,15}", v.FirstName, v.LastName, v.Address, v.EmpId);
             }
@@ -286,13 +286,13 @@
         {
             WriteLine("Appointments: ");
             WriteLine("{0,10}{1,28}{2,18}{3,15}{4,40}", "Appt ID", "Appt Date", "Pet Name", "Vet Name", "Reason");
-            foreach (Appointment a in ApptList)
+            foreach (Appointment a in ApptList.OrderBy(appt => appt.ApptDateTime))
             {
                 WriteLine("{0,10}{1,28}{2,18}{3,15}{4,40}", a.ApptID, a.ApptDateTime, a.ApptPet.PetName, a.ApptVet.LastName, a.ApptReason);
             }
         }
 
-        static void MainMenu(List<Owner> OwnerList, List<Pet> PetList, List<Vet> VetList, List<Appointment> ApptList) // initializes lists, populates sample data, launches the main menu
+        static void MainMenu(List<Owner> OwnerList, List<Pet> PetList, List<Vet> VetList, List<Appointment> ApptList) // launches the main menu switch statements
         {
             while (true)
             {
@@ -303,7 +303,6 @@
                     WriteLine("1-Add Owners,  2-Add Pets,  3-Add Vets,  4-Create Appointment");
                     WriteLine("5-View Owners, 6-View Pets, 7-View Vets, 8-View Appointments");
                     WriteLine("************************ 9- EXIT ****************************");
-                    WriteLine("\n");
                     int userChoice = Convert.ToInt32(ReadLine());
 
                     switch (userChoice)
@@ -344,7 +343,7 @@
                             return;
 
                         default:
-                            WriteLine("You have not entered a valid option");
+                            WriteLine("You have not entered a valid option. Please choose a number between 1-9 ");
                             break;
                     }
                 }
@@ -352,7 +351,7 @@
                 {
                     WriteLine($"Please enter a valid selection. Exception caught : {e.Message}");
                 }
-                catch (OverflowException e) // catches values larger than Int32 range
+                catch (OverflowException e) // catches values outside the Int32 range
                 {
                     WriteLine($"Please enter a smaller integer. Exception caught : {e.Message}");
                 }
