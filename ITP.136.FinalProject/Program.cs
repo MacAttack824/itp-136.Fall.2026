@@ -18,30 +18,30 @@
 
         static void Main(string[] args)
         {
-            List<Owner> OwnerList = new List<Owner>();
-            List<Vet> VetList = new List<Vet>();
-            List<Pet> PetList = new List<Pet>();
-            List<Appointment> ApptList = new List<Appointment>();
-
-            OwnerList.Add(new Owner("Mary", "Jones", "345 House Lane", 15));
-            OwnerList.Add(new Owner("Fred", "Johnson", "456 Main Street", 27));
-            OwnerList.Add(new Owner("Bob", "Smith", "789 Oak Avenue", 42));
-            OwnerList.Add(new Owner("Martin", "Warrior", "100 Redwall Abbey", 56));
-            OwnerList.Add(new Owner("Basil", "Stag Hare", "200 Mossflower Lane", 63));
-            OwnerList.Add(new Owner("Gonff", "Mousethief", "404 Woodland Road", 89));
+            List<Owner> OwnerList = new List<Owner>(); // declare new empty list of Owner objects
+            List<Vet> VetList = new List<Vet>();        // declare new empty list of Vet objects
+            List<Pet> PetList = new List<Pet>();        // declare new empty list of Pet objects
+            List<Appointment> ApptList = new List<Appointment>(); // declare new empty list of Appointment objects
+            // sample data easier to see program work without user entering a LOT of data
+            OwnerList.Add(new Owner("Mary", "Margaret", "345 House Lane", 15));
+            OwnerList.Add(new Owner("Fred", "Flinstone", "456 Main Street", 27));
+            OwnerList.Add(new Owner("Bob", "Burger", "789 Oak Avenue", 42));
+            OwnerList.Add(new Owner("Martin", "Mister", "100 Redwall Abbey", 56));
+            OwnerList.Add(new Owner("Susan", "Sheridan", "200 Mossflower Lane", 63));
+            OwnerList.Add(new Owner("Thomas", "Tinnitus", "404 Woodland Road", 89));
 
             VetList.Add(new Vet("John", "Dolittle", "123 Animal Avenue", 101));
             VetList.Add(new Vet("James", "Herriot", "456 Yorkshire Road", 102));
             VetList.Add(new Vet("Abbess", "Germaine", "100 Abbey Lane", 103));
             VetList.Add(new Vet("Brother", "Methuselah", "200 Mossflower Road", 104));
 
-            PetList.Add(new Pet("Binky", "Dog", 201, OwnerList[0]));
-            PetList.Add(new Pet("Obe", "Bird", 202, OwnerList[1]));
+            PetList.Add(new Pet("Binky", "Dog", 201, OwnerList[0]));    // List points to the index of Owner object to match pet to owner.  0 = Mary
+            PetList.Add(new Pet("Obe", "Bird", 202, OwnerList[1]));     // index 1 = Fred 
             PetList.Add(new Pet("Whiskers", "Cat", 203, OwnerList[2]));
             PetList.Add(new Pet("Matthias", "Mouse", 204, OwnerList[3]));
             PetList.Add(new Pet("Rocky", "Dog", 205, OwnerList[0]));
 
-            ApptList.Add(new Appointment(1001, new DateTime(2026, 12, 15, 9, 30, 0), PetList[0], VetList[0], "Annual examination"));
+            ApptList.Add(new Appointment(1001, new DateTime(2026, 12, 15, 9, 30, 0), PetList[0], VetList[0], "Annual examination")); // list indexes point to appropriate reference
             ApptList.Add(new Appointment(1002, new DateTime(2026, 12, 10, 14, 0, 0), PetList[1], VetList[2], "Vaccinations"));
             ApptList.Add(new Appointment(1003, new DateTime(2026, 12, 18, 11, 15, 0), PetList[2], VetList[1], "Dental examination"));
             ApptList.Add(new Appointment(1004, new DateTime(2026, 12, 8, 10, 45, 0), PetList[0], VetList[3], "Follow-up examination"));
@@ -49,32 +49,20 @@
 
             WelcomePrompt();
 
-            PopulateOwner(OwnerList);
-
-            PopulateVet(VetList);
-
-            PopulatePet(PetList, OwnerList);
-
-            PopulateAppt(ApptList);
-
-            DisplayOwners(OwnerList);
-
-            DisplayPets(PetList);
-
-            DisplayVets(VetList);
-
-            DisplayAppts(ApptList);
+            MainMenu(OwnerList, PetList, VetList, ApptList);
         }
-        static void WelcomePrompt()
+
+        static void WelcomePrompt() // User greeting
         {
             WriteLine("Welcome to Mac's Medicine for Mutts and Meows");
         }
+
         static void PopulateOwner(List<Owner> OwnerList)  // pulls data in from user for a new object of Owner class; fn, ln,address, ownerId
         {
             WriteLine("How many Owners do you want to add? ");
             int ownerCount = ValidateInt();
 
-            for (int q = 0; q < ownerCount; q++) 
+            for (int q = 0; q < ownerCount; q++)
             {
                 WriteLine("Please Enter the Owner's first name: ");
                 string fn = ReadLine();
@@ -94,6 +82,7 @@
                 WriteLine($"Owner {o.FirstName} {o.LastName} successfully added");
             }
         }
+
         static void PopulateVet(List<Vet> VetList) // pulls in data from user for a new Vet object: fn, ln, address, empId 
         {
             WriteLine("How many Vets do you want to add? ");
@@ -119,6 +108,7 @@
                 WriteLine($"Vet {v.FirstName} {v.LastName} successfully added");
             }
         }
+
         static void PopulatePet(List<Pet> PetList, List<Owner> OwnerList) // requests user data to populate a new Pet object; petName, petSpecies, petId, Owner petOwner
         {
             WriteLine("How many Pets do you want to add? ");
@@ -162,6 +152,7 @@
                 WriteLine($"Pet {p.PetName} belonging to {p.PetOwner.FirstName} {p.PetOwner.LastName} successfully added");
             }
         }
+
         static void PopulateAppt(List<Appointment> ApptList) // (int apptID, DateTime apptDateTime, Pet apptPet, Vet apptVet, string apptReason)
         {
             WriteLine("How many Appointments do you need to create? ");
@@ -187,15 +178,6 @@
             }
         }
 
-
-
-
-
-
-
-
-
-
         static int ValidateInt() // method for validating integer input from user
         {
             int validInt;  // declare int validInt variable
@@ -205,7 +187,7 @@
             while (!valid) // while boolean is false, loops while conversion is unsuccessful
             {
                 WriteLine("Please enter valid integer"); // reiterate the requested input
-                integer = ReadLine(); 
+                integer = ReadLine();
                 valid = int.TryParse(integer, out validInt);
             }
             return validInt;
@@ -225,13 +207,6 @@
             return apptDate;
         }
 
-
-
-
-
-
-
-
         static void DisplayPets(List<Pet> PetList) //(string petName, string petSpecies, int petId, Owner petOwner)
         {
             WriteLine("Pets:");
@@ -242,6 +217,7 @@
                 WriteLine("{0,15}{1,25}{2,10}{3,25}", p.PetName, p.PetSpecies, p.PetId, p.PetOwner.FirstName + " " + p.PetOwner.LastName + " " + p.PetOwner.OwnerId);
             }
         }
+
         static void DisplayOwners(List<Owner> OwnerList)
         {
             WriteLine("Owners: ");
@@ -252,6 +228,7 @@
                 WriteLine("{0,15}{1,15}{2,30}{3,15}", o.FirstName, o.LastName, o.Address, o.OwnerId);
             }
         }
+
         static void DisplayVets(List<Vet> VetList)
         {
             WriteLine("Vets: ");
@@ -262,6 +239,7 @@
                 WriteLine("{0,15}{1,15}{2,30}{3,15}", v.FirstName, v.LastName, v.Address, v.EmpId);
             }
         }
+
         static void DisplayAppts(List<Appointment> ApptList)
         {
             WriteLine("Appointments: ");
@@ -269,6 +247,72 @@
             foreach (Appointment a in ApptList)
             {
                 WriteLine("{0,10}{1,28}{2,18}{3,15}{4,40}", a.ApptID, a.ApptDateTime, a.ApptPet.PetName, a.ApptVet.LastName, a.ApptReason);
+            }
+        }
+
+        static void MainMenu(List<Owner> OwnerList, List<Pet> PetList, List<Vet> VetList, List<Appointment> ApptList)
+        {
+            while (true)
+            {
+                try
+                {
+                    WriteLine("\n");
+                    WriteLine("MAIN MENU  --  Please enter a number from the menu choices: ");
+                    WriteLine("1-Add Owners,  2-Add Pets,  3-Add Vets,  4-Create Appointment");
+                    WriteLine("5-View Owners, 6-View Pets, 7-View Vets, 8-View Appointments");
+                    WriteLine("************************ 9- EXIT ****************************");
+                    int userChoice = Convert.ToInt32(ReadLine());
+
+                    switch (userChoice)
+                    {
+                        case 1:
+                            PopulateOwner(OwnerList);
+                            break;
+
+                        case 2:
+                            PopulatePet(PetList, OwnerList);
+                            break;
+
+                        case 3:
+                            PopulateVet(VetList);
+                            break;
+
+                        case 4:
+                            PopulateAppt(ApptList);
+                            break;
+
+                        case 5:
+                            DisplayOwners(OwnerList);
+                            break;
+
+                        case 6:
+                            DisplayPets(PetList);
+                            break;
+
+                        case 7:
+                            DisplayVets(VetList);
+                            break;
+
+                        case 8:
+                            DisplayAppts(ApptList);
+                            break;
+
+                        case 9:
+                            return;
+
+                        default:
+                            WriteLine("You have not entered a valid option");
+                            break;
+                    }
+                }
+                catch (FormatException e)
+                {
+                    WriteLine($"Please enter a valid selection. Exception caught : {e.Message}");
+                }
+                catch (OverflowException e)
+                {
+                    WriteLine($"Please enter a smaller integer. Exception caught : {e.Message}");
+                }
             }
         }
     }
