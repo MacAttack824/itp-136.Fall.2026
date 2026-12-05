@@ -17,6 +17,7 @@
             List<Appointment> ApptList = new List<Appointment>();   // declare new empty list of Appointment objects
 
             // sample data easier to see program work without user entering a LOT of data
+
             OwnerList.Add(new Owner("Mary", "Margaret", "345 House Lane", 15));
             OwnerList.Add(new Owner("Fred", "Flinstone", "456 Main Street", 27));
             OwnerList.Add(new Owner("Bob", "Burger", "789 Oak Avenue", 42));
@@ -56,7 +57,7 @@
             WriteLine("How many Owners do you want to add? ");
             int ownerCount = ValidateInt();
 
-            for (int q = 0; q < ownerCount; q++)
+            for (int q = 0; q < ownerCount; q++) // iterates through user defined number
             {
                 WriteLine("Please Enter the Owner's first name: ");
                 string fn = ReadLine();
@@ -73,7 +74,7 @@
                 Owner o = new Owner(fn, ln, address, ownerId); // creates new object Owner
                 OwnerList.Add(o); // adds object to existing Owner List
 
-                WriteLine($"Owner {o.FirstName} {o.LastName} successfully added");
+                WriteLine($"*** Owner {o.FirstName} {o.LastName} successfully added"); // displays confirmation
             }
         }
 
@@ -82,7 +83,7 @@
             WriteLine("How many Vets do you want to add? ");
             int vetCount = ValidateInt();
 
-            for (int x = 0; x < vetCount; x++)
+            for (int x = 0; x < vetCount; x++) // iterates through user defined number
             {
                 WriteLine("Please Enter the Vet's first name: ");
                 string fn = ReadLine();
@@ -96,10 +97,10 @@
                 WriteLine("Please Enter the Vet employee ID: ");
                 int empId = ValidateInt();
 
-                Vet v = new Vet(fn, ln, address, empId);
-                VetList.Add(v);
+                Vet v = new Vet(fn, ln, address, empId); // creates new Vet object 
+                VetList.Add(v); // adds Vet v to list
 
-                WriteLine($"Vet {v.FirstName} {v.LastName} successfully added");
+                WriteLine($"*** Vet {v.FirstName} {v.LastName} successfully added"); // displays confirmation
             }
         }
 
@@ -108,9 +109,9 @@
             WriteLine("How many Pets do you want to add? ");
             int petCount = ValidateInt();
 
-            for (int y = 0; y < petCount; y++)
+            for (int y = 0; y < petCount; y++) // iterates through user defined number
             {
-                Owner? petOwner = null;
+                Owner? petOwner = null; // declares a nullable Owner reference variable, null until while loop completes
 
                 WriteLine("Please Enter the Pet's name: ");
                 string petName = ReadLine();
@@ -122,14 +123,14 @@
                 int petId = ValidateInt();
 
                 WriteLine("Please Enter the OwnerId from Owner List: ");
-                DisplayOwners(OwnerList);
+                DisplayOwners(OwnerList); // display all owners to choose id
                 int ownerId = ValidateInt();
 
-                while (petOwner == null)
+                while (petOwner == null) // loops until petOwner has an object reference
                 {
-                    foreach (Owner o in OwnerList)
+                    foreach (Owner o in OwnerList) // loops through OwnerList
                     {
-                        if (o.OwnerId == ownerId) // If the owner's ID matches the user's entered ID,
+                        if (o.OwnerId == ownerId) // if the owner's ID matches the user's entered ID,
                         {
                             WriteLine(o.FirstName + " " + o.LastName);  // display that owner's name.
                             petOwner = o;       // assigns the reference of the existing Owner object to petOwner.
@@ -143,7 +144,7 @@
                 }
                 Pet p = new Pet(petName, petSpecies, petId, petOwner); // creates new Pet object
                 PetList.Add(p); // adds Pet object to existing list
-                WriteLine($"Pet {p.PetName} belonging to {p.PetOwner.FirstName} {p.PetOwner.LastName} successfully added");
+                WriteLine($"*** Pet {p.PetName} belonging to {p.PetOwner.FirstName} {p.PetOwner.LastName} successfully added"); // confirms the addition to the list
             }
         }
 
@@ -286,7 +287,7 @@
         {
             WriteLine("Appointments: ");
             WriteLine("{0,10}{1,28}{2,18}{3,15}{4,40}", "Appt ID", "Appt Date", "Pet Name", "Vet Name", "Reason");
-            foreach (Appointment a in ApptList.OrderBy(appt => appt.ApptDateTime))
+            foreach (Appointment a in ApptList.OrderBy(appt => appt.ApptDateTime)) // sorts appts by date and time for visual effect
             {
                 WriteLine("{0,10}{1,28}{2,18}{3,15}{4,40}", a.ApptID, a.ApptDateTime, a.ApptPet.PetName, a.ApptVet.LastName, a.ApptReason);
             }
@@ -294,7 +295,7 @@
 
         static void MainMenu(List<Owner> OwnerList, List<Pet> PetList, List<Vet> VetList, List<Appointment> ApptList) // launches the main menu switch statements
         {
-            while (true)
+            while (true) // loop program to continuously add or view objects
             {
                 try // handles exceptions during menu input and using switch cases
                 {
