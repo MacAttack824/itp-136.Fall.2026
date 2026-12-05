@@ -6,15 +6,16 @@ namespace ITP._136.FinalProject
 {
     public class Pet
     {
-        public Pet(int petID, string petName, string petSpecies, Owner petOwner)
+        public Pet(string petName, string petSpecies, int petId, Owner petOwner)
         {
-            PetID = petID;
+            
             PetName = petName;
             PetSpecies = petSpecies;
             PetOwner = petOwner;
+            PetId = petId;
         }
 
-        public int PetID { get; set; }
+        public int PetId { get; set; }
         public string PetName { get; set; }
         public string PetSpecies { get; set; }
         public Owner PetOwner { get; set; }
