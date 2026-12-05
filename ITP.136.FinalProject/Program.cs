@@ -47,15 +47,15 @@
             ApptList.Add(new Appointment(1004, new DateTime(2026, 12, 8, 10, 45, 0), PetList[0], VetList[3], "Follow-up examination"));
             ApptList.Add(new Appointment(1005, new DateTime(2026, 12, 10, 15, 30, 0), PetList[1], VetList[0], "Ear infection"));
 
-            WelcomePromt();
+            WelcomePrompt();
 
-            //PopulateOwner(OwnerList);
+            PopulateOwner(OwnerList);
 
-            //PopulateVet(VetList);
+            PopulateVet(VetList);
 
             PopulatePet(PetList, OwnerList);
 
-            //PopulateAppt(ApptList);
+            PopulateAppt(ApptList);
 
             DisplayOwners(OwnerList);
 
@@ -64,101 +64,138 @@
             DisplayVets(VetList);
 
             DisplayAppts(ApptList);
-
-            ReadKey();
         }
-        static void WelcomePromt()
+        static void WelcomePrompt()
         {
             WriteLine("Welcome to Mac's Medicine for Mutts and Meows");
         }
         static void PopulateOwner(List<Owner> OwnerList)  // pulls data in from user for a new object of Owner class; fn, ln,address, ownerId
         {
-            WriteLine("Please Enter the Owner's first name: ");
-            string fn = ReadLine();
+            WriteLine("How many Owners do you want to add? ");
+            int ownerCount = ValidateInt();
 
-            WriteLine("Please Enter the Owner's last name: ");
-            string ln = ReadLine();
+            for (int q = 0; q < ownerCount; q++) 
+            {
+                WriteLine("Please Enter the Owner's first name: ");
+                string fn = ReadLine();
 
-            WriteLine("Please Enter the Owner's address: ");
-            string address = ReadLine();
+                WriteLine("Please Enter the Owner's last name: ");
+                string ln = ReadLine();
 
-            WriteLine("Please Enter the Owner's ownerID: ");
-            int ownerId = ValidateInt();
+                WriteLine("Please Enter the Owner's address: ");
+                string address = ReadLine();
 
-            Owner o = new Owner(fn, ln, address, ownerId); // creates new object Owner
-            OwnerList.Add(o); // adds object to existing Owner List
+                WriteLine("Please Enter the Owner's ownerID: ");
+                int ownerId = ValidateInt();
+
+                Owner o = new Owner(fn, ln, address, ownerId); // creates new object Owner
+                OwnerList.Add(o); // adds object to existing Owner List
+
+                WriteLine($"Owner {o.FirstName} {o.LastName} successfully added");
+            }
         }
         static void PopulateVet(List<Vet> VetList) // pulls in data from user for a new Vet object: fn, ln, address, empId 
         {
-            WriteLine("Please Enter the Vet's first name: ");
-            string fn = ReadLine();
+            WriteLine("How many Vets do you want to add? ");
+            int vetCount = ValidateInt();
 
-            WriteLine("Please Enter the Vet's last name: ");
-            string ln = ReadLine();
+            for (int x = 0; x < vetCount; x++)
+            {
+                WriteLine("Please Enter the Vet's first name: ");
+                string fn = ReadLine();
 
-            WriteLine("Please Enter the Vet's address: ");
-            string address = ReadLine();
+                WriteLine("Please Enter the Vet's last name: ");
+                string ln = ReadLine();
 
-            WriteLine("Please Enter the Vet employee ID: ");
-            int empId = ValidateInt();
+                WriteLine("Please Enter the Vet's address: ");
+                string address = ReadLine();
 
-            Vet v = new Vet(fn, ln, address, empId);
-            VetList.Add(v);
+                WriteLine("Please Enter the Vet employee ID: ");
+                int empId = ValidateInt();
+
+                Vet v = new Vet(fn, ln, address, empId);
+                VetList.Add(v);
+
+                WriteLine($"Vet {v.FirstName} {v.LastName} successfully added");
+            }
         }
         static void PopulatePet(List<Pet> PetList, List<Owner> OwnerList) // requests user data to populate a new Pet object; petName, petSpecies, petId, Owner petOwner
         {
-            Owner? petOwner = null;
+            WriteLine("How many Pets do you want to add? ");
+            int petCount = ValidateInt();
 
-            WriteLine("Please Enter the Pet's name: ");
-            string petName = ReadLine();
-
-            WriteLine("Please Enter the Pet's Species and/or Breed: ");
-            string petSpecies = ReadLine();
-
-            WriteLine("Please enter the Pet's Id: ");
-            int petId = ValidateInt();
-
-            WriteLine("Please Enter the OwnerId from Owner List: ");
-            DisplayOwners(OwnerList);
-            int ownerId = ValidateInt();
-
-            while (petOwner == null)
+            for (int y = 0; y < petCount; y++)
             {
-                foreach (Owner o in OwnerList)
+                Owner? petOwner = null;
+
+                WriteLine("Please Enter the Pet's name: ");
+                string petName = ReadLine();
+
+                WriteLine("Please Enter the Pet's Species and/or Breed: ");
+                string petSpecies = ReadLine();
+
+                WriteLine("Please enter the Pet's Id: ");
+                int petId = ValidateInt();
+
+                WriteLine("Please Enter the OwnerId from Owner List: ");
+                DisplayOwners(OwnerList);
+                int ownerId = ValidateInt();
+
+                while (petOwner == null)
                 {
-                    if (o.OwnerId == ownerId) // If the owner's ID matches the user's entered ID,
+                    foreach (Owner o in OwnerList)
                     {
-                        WriteLine(o.FirstName + " " + o.LastName);  // display that owner's name.
-                        petOwner = o;       // Assigns the reference of the existing Owner object to petOwner.
+                        if (o.OwnerId == ownerId) // If the owner's ID matches the user's entered ID,
+                        {
+                            WriteLine(o.FirstName + " " + o.LastName);  // display that owner's name.
+                            petOwner = o;       // Assigns the reference of the existing Owner object to petOwner.
+                        }
+                    }
+                    if (petOwner == null) // if petOwner is still null after foreach loop, prompts another iteration of entering data and rerunning the while loop
+                    {
+                        WriteLine("Please enter a valid owner ID: ");
+                        ownerId = ValidateInt();
                     }
                 }
-                if (petOwner == null) // if petOwner is still null after foreach loop, prompts another iteration of entering data and rerunning the while loop
-                {
-                    WriteLine("Please enter a valid owner ID: ");
-                    ownerId = ValidateInt();
-                }
+                Pet p = new Pet(petName, petSpecies, petId, petOwner); // creates new Pet object
+                PetList.Add(p); // adds Pet object to existing list
+                WriteLine($"Pet {p.PetName} belonging to {p.PetOwner.FirstName} {p.PetOwner.LastName} successfully added");
             }
-            Pet p = new Pet(petName, petSpecies, petId, petOwner); // creates new Pet object
-            PetList.Add(p); // adds Pet object to existing list
         }
         static void PopulateAppt(List<Appointment> ApptList) // (int apptID, DateTime apptDateTime, Pet apptPet, Vet apptVet, string apptReason)
         {
-            WriteLine("Please enter the Appointment Date: ");
-            DateTime apptDateTime = ValidateDate();
+            WriteLine("How many Appointments do you need to create? ");
+            int apptCount = ValidateInt();
 
-            WriteLine("Please enter the Pet for the appointment: ");
-            // TODO Pet apptPet = ReadLine();
+            for (int z = 0; z < apptCount; z++)
+            {
 
-            WriteLine("Please enter the Vet for the Pet appointment: ");
-            // TODO Vet apptVet = ReadLine();
+                WriteLine("Please enter the Appointment Date: ");
+                DateTime apptDateTime = ValidateDate();
 
-            WriteLine("Please enter the reason for the visit: ");
-            // TODO Owner petOwner = ReadLine();
-            // TODO Appointment a = new Appointment(apptID, apptDateTime, apptPet, apptReason);
+                WriteLine("Please enter the Pet for the appointment: ");
+                // TODO Pet apptPet = ReadLine();
 
-            // TODO ApptList.Add(a);
+                WriteLine("Please enter the Vet for the Pet appointment: ");
+                // TODO Vet apptVet = ReadLine();
 
+                WriteLine("Please enter the reason for the visit: ");
+                // TODO Owner petOwner = ReadLine();
+                // TODO Appointment a = new Appointment(apptID, apptDateTime, apptPet, apptReason);
+
+                // TODO ApptList.Add(a);
+            }
         }
+
+
+
+
+
+
+
+
+
+
         static int ValidateInt() // method for validating integer input from user
         {
             int validInt;  // declare int validInt variable
@@ -187,6 +224,14 @@
             }
             return apptDate;
         }
+
+
+
+
+
+
+
+
         static void DisplayPets(List<Pet> PetList) //(string petName, string petSpecies, int petId, Owner petOwner)
         {
             WriteLine("Pets:");
