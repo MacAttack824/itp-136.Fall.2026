@@ -1,5 +1,7 @@
 ﻿namespace Module._14.HW.importingTextFiles
 {
+    using System.Threading.Channels;
+    using System.Xml.Linq;
     using static System.Console;
     internal class Program
     {
@@ -14,16 +16,62 @@
 
             WelcomePrompt();
 
-            MakeOrder(OrderList, listOfDecorations, listOfDesigns);
-
-            DisplayOrder(OrderList);
-
-            ReadKey();
+            MainMenu(OrderList, listOfDecorations, listOfDesigns);
         }
         static void WelcomePrompt()
         {
             WriteLine("Welcome to Mac's Munchies and Mini Cakes");
         }
+        static void MainMenu(List<CakeOrders> OrderList, List<Decorations> listOfDecorations, List<Designs> listOfDesigns)
+        {
+            while (true)
+            {
+                WriteLine("\n");
+                WriteLine("Please choose an option from below:");
+                WriteLine("1 - Order Cakes, 2 - Add Decorations,  3 - Add Designs");
+                WriteLine("4 - View Orders, 5 - View Decorations, 6 - View Designs");
+                WriteLine("******************** 0 - EXIT *************************");
+                int userChoice = ValidateInt();
+
+                while (!(userChoice >= 0 && userChoice <= 6))
+                {
+                    WriteLine("Please enter a valid choice: ");
+                    userChoice = ValidateInt();
+                }
+                if (userChoice == 1)
+                {
+                    MakeOrder(OrderList, listOfDecorations, listOfDesigns);
+                }
+
+                else if (userChoice == 2)
+                {
+                    AddDecoration(listOfDecorations);
+                }
+
+                else if (userChoice == 3)
+                {
+                    AddDesign(listOfDesigns);
+                }
+
+                else if (userChoice == 4)
+                {
+                    DisplayOrder(OrderList);
+                }
+
+                else if (userChoice == 5)
+                {
+                    DisplayDecorations(listOfDecorations);
+                }
+
+                else if (userChoice == 6)
+                {
+                    DisplayDesigns(listOfDesigns);
+                }
+                else
+                    break;
+            }
+        }
+
 
         static void MakeOrder(List<CakeOrders> OrderList, List<Decorations> listOfDecorations, List<Designs> listOfDesigns)
         {
@@ -35,67 +83,38 @@
                 WriteLine("Name this Cake Order: ");
                 string name = ReadLine();
 
-                try
+                WriteLine($"Available decorations for cake {name} are as follows");
+                DisplayDecorations(listOfDecorations);
+
+                WriteLine($"Enter the corresponding number for the decoration you would like for cake {name}");
+                int a = ValidateInt();
+                while (!(a >= 1 && a <= listOfDecorations.Count))
                 {
-                    WriteLine($"Available decorations for cake {name} are as follows");
-                    foreach (Decorations d in listOfDecorations)
-                    {
-                        WriteLine($"{d.DecorationID}\t{d.DecorationItem}");
-                    }
-                    WriteLine("Would you like to add your own decoration idea?  y/n  :");
-                    char addDecoration = ValidateChar();
-
-                    if (addDecoration == 'y')
-                    {
-                        AddDecoration(listOfDecorations);
-                    }
-
-                    WriteLine("Enter the corresponding number for the decoration you would like");
-                    int a = ValidateInt();
-                    while (!(a >= 1 && a <= listOfDecorations.Count))
-                    {
-                        WriteLine("Enter a valid number from the list");
-                        a = ValidateInt();
-                    }
-                    string dec = listOfDecorations[a - 1].DecorationItem;
-
-
-                    WriteLine($"Available designs for cake {name} are as follows: ");
-                    foreach (Designs s in listOfDesigns)
-                    {
-                        WriteLine($"{s.DesignID}\t{s.DesignName}");
-                    }
-
-                    WriteLine("Would you like to add your own design idea?  y/n  :");
-                    char addDesign = ValidateChar();
-
-                    if (addDesign == 'y')
-                    {
-                        AddDesign(listOfDesigns);
-                    }
-
-                    WriteLine("Enter the corresponding number for the design you would like");
-
-                    int b = ValidateInt();
-                    while (!(b >= 1 && b <= listOfDesigns.Count))
-                    {
-                        WriteLine("Enter a valid number from the list");
-                        b = ValidateInt();
-                    }
-                    string des = listOfDesigns[b - 1].DesignName;
-
-                    OrderList.Add(new CakeOrders(name, dec, des));
+                    WriteLine("Enter a valid number from the list");
+                    a = ValidateInt();
                 }
-                catch (FormatException e)
+                string dec = listOfDecorations[a - 1].DecorationItem;
+
+                WriteLine($"Available designs for cake {name} are as follows: ");
+                DisplayDesigns(listOfDesigns);
+                WriteLine($"Enter the corresponding number for the design you would like for cake {name}");
+
+                int b = ValidateInt();
+                while (!(b >= 1 && b <= listOfDesigns.Count))
                 {
-                    WriteLine("Please enter a 'y' or 'n'" + " " + e.Message);
+                    WriteLine("Enter a valid number from the list");
+                    b = ValidateInt();
                 }
+                string des = listOfDesigns[b - 1].DesignName;
 
+                CakeOrders co = new CakeOrders(name, dec, des);
+                OrderList.Add(co);
 
-
+                WriteLine($"*** Cake {co.OrderName} with decoration {co.OrderDecoration} and design {co.OrderDesign} added!");
             }
+            WriteLine("\n");
+            DisplayOrder(OrderList);
         }
-
 
         static void DisplayOrder(List<CakeOrders> OrderList)
         //Display the order back to the user. (5 points)
@@ -109,7 +128,7 @@
 
         static void AddDecoration(List<Decorations> listOfDecorations)
         {
-            WriteLine("What decoration would you like to add?");
+            DisplayDecorations(listOfDecorations);
             WriteLine("Please enter the next number in queue, followed by a comma and the decoration name with no space after the comma");
             string line = ReadLine();
 
@@ -121,7 +140,7 @@
 
         static void AddDesign(List<Designs> listOfDesigns)
         {
-            WriteLine("Would you like to add your own design idea?");
+            DisplayDesigns(listOfDesigns);
             WriteLine("Please enter the next number in queue, followed by a comma and the design name with no space after the comma");
             string line = ReadLine();
 
@@ -129,6 +148,22 @@
             listOfDesigns.Add(des);
 
             File.AppendAllText(Path.Combine("Design.csv"), Environment.NewLine + line);
+        }
+
+        static void DisplayDecorations(List<Decorations> listOfDecorations)
+        {
+            foreach (Decorations d in listOfDecorations)
+            {
+                WriteLine($"{d.DecorationID}\t{d.DecorationItem}");
+            }
+        }
+
+        static void DisplayDesigns(List<Designs> listOfDesigns)
+        {
+            foreach (Designs s in listOfDesigns)
+            {
+                WriteLine($"{s.DesignID}\t{s.DesignName}");
+            }
         }
 
         static int ValidateInt() // method for validating integer input from user
@@ -144,6 +179,7 @@
             }
             return validInt; // returns a valid integer
         }
+
         static char ValidateChar() // method for validating char input from user
         {
             string character = ReadLine();
@@ -156,7 +192,6 @@
                 valid = char.TryParse(character, out validChar);
             }
             return validChar;
-
         }
     }
 }
