@@ -68,8 +68,7 @@
                 WriteLine("Please Enter the Owner's address: ");
                 string address = ReadLine();
 
-                WriteLine("Please Enter the Owner's ownerID: ");
-                int ownerId = ValidateInt();
+                int ownerId = OwnerList.Max(o => o.OwnerId) + 1;
 
                 Owner o = new Owner(fn, ln, address, ownerId); // creates new object Owner
                 OwnerList.Add(o); // adds object to existing Owner List
@@ -94,8 +93,7 @@
                 WriteLine("Please Enter the Vet's address: ");
                 string address = ReadLine();
 
-                WriteLine("Please Enter the Vet employee ID: ");
-                int empId = ValidateInt();
+                int empId = VetList.Max(v => v.EmpId) + 1;
 
                 Vet v = new Vet(fn, ln, address, empId); // creates new Vet object 
                 VetList.Add(v); // adds Vet v to list
@@ -119,8 +117,7 @@
                 WriteLine("Please Enter the Pet's Species and/or Breed: ");
                 string petSpecies = ReadLine();
 
-                WriteLine("Please enter the Pet's Id: ");
-                int petId = ValidateInt();
+                int petId = PetList.Max(p => p.PetId) + 1;
 
                 WriteLine("Please Enter the OwnerId from Owner List: ");
                 DisplayOwners(OwnerList); // display all owners to choose id
