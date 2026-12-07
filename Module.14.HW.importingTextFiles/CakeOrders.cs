@@ -6,6 +6,7 @@ namespace Module._14.HW.importingTextFiles
 {
     public class CakeOrders
     {
+        //You will need to create a class and an object to hold the orders as well.You can call it CakeOrders. (10 points)
         public CakeOrders(string name, string dec, string des)
         {
             OrderName = name;

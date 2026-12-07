@@ -4,9 +4,9 @@ using System.Text;
 
 namespace Module._14.HW.importingTextFiles
 {
-    public class Design
+    public class Designs
     {
-        public Design(string line)
+        public Designs(string line)
         {
             var split = line.Split(',');
             DesignID = Convert.ToInt32(split[0]);
