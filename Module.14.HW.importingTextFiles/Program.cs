@@ -5,30 +5,33 @@
     {
         static void Main(string[] args)
         {
-            /*Store the .csv files in the proper folder within your project folder.  DONE, ussed add existing file from Solution Explorer
-            Read in the Decorations file into an object. This will require a Decorations class file (10 points)
-            Read in the Design files into an object. This will require a Design class file. (10 points)
-            
-            Then you will take cake orders using the CakeOrders object. (10 points)
-            
-            Run your code to ensure it runs without errors. (5 points)
-            Bonus (10 points): This will take some research. Create code to allow the user to add items to your .csv file. */
+            /*Store the .csv files in the proper folder within your project folder.  DONE, used add existing file from Solution Explorer, did not work,
+             * had to add them to the net10.0 foldee */
+
             List<CakeOrders> OrderList = new List<CakeOrders>();
 
-            WriteLine("Welcome to Mac's Munchies and Mini Cakes");
+            WelcomePrompt();
 
             MakeOrder(OrderList);
 
-
-
-
             DisplayOrder(OrderList);
+
+            //Bonus(10 points): This will take some research.Create code to allow the user to add items to your .csv file. */
+
+            //AddDecoration();
+            //AddDesign();
+
+            ReadKey();
+        }
+        static void WelcomePrompt()
+        {
+            WriteLine("Welcome to Mac's Munchies and Mini Cakes");
         }
 
         static void MakeOrder(List<CakeOrders> OrderList)
         {
             var listOfDecorations = File.ReadLines("Decorations.csv").Select(line => new Decorations(line)).ToList();
-            var listOfDesigns = File.ReadLines("Designs.csv").Select(line => new Designs(line)).ToList();
+            var listOfDesigns = File.ReadLines("Design.csv").Select(line => new Designs(line)).ToList();
 
             WriteLine("How many cakes to order today? ");
             int orderCount = ValidateInt();
@@ -44,7 +47,7 @@
                     WriteLine($"{d.DecorationID}\t{d.DecorationItem}");
                 }
 
-                int a = Convert.ToInt32(ReadLine());
+                int a = ValidateInt();
                 string dec = listOfDecorations[a - 1].DecorationItem;
 
                 WriteLine($"Lets get the and design for item {x + 1}");
@@ -53,7 +56,7 @@
                     WriteLine($"{s.DesignID}\t{s.DesignName}");
                 }
 
-                int b = Convert.ToInt32(ReadLine());
+                int b = ValidateInt();
                 string des = listOfDesigns[b - 1].DesignName;
 
                 OrderList.Add(new CakeOrders(name, dec, des));
@@ -70,6 +73,28 @@
                 WriteLine("{0,-15}{1,-25}{2,-25}", co.OrderName, co.OrderDecoration, co.OrderDesign);
             }
         }
+
+        //static void AddDecoration()
+        //{
+        //    WriteLine("Would you like to add your own design idea?");
+        //    char addDecoration = Convert.ToChar(ReadLine());
+        //    if (addDecoration == 'y')
+        //    {
+        //        File.AppendAllText();
+        //    }
+
+        //}
+
+        //static void AddDesign()
+        //{
+        //    WriteLine("Would you like to add your own design idea?");
+        //    char addDesign = Convert.ToChar(ReadLine());
+        //    if (addDesign == 'y')
+        //    {
+        //        File.AppendAllText();
+        //    }
+
+        //}
 
         static int ValidateInt() // method for validating integer input from user
         {
