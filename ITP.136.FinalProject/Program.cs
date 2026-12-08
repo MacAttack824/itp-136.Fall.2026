@@ -11,19 +11,24 @@
 
         static void Main(string[] args)
         {
-            List<Owner> OwnerList = new List<Owner>();              // declare new empty list of Owner objects
+            // List<Owner> OwnerList = new List<Owner>();              // declare new empty list of Owner objects
             List<Vet> VetList = new List<Vet>();                    // declare new empty list of Vet objects
             List<Pet> PetList = new List<Pet>();                    // declare new empty list of Pet objects
             List<Appointment> ApptList = new List<Appointment>();   // declare new empty list of Appointment objects
 
             // sample data easier to see program work without user entering a LOT of data
+            List<Owner> OwnerList = new List<Owner>();
 
-            OwnerList.Add(new Owner("Mary", "Margaret", "345 House Lane", 15));
-            OwnerList.Add(new Owner("Fred", "Flinstone", "456 Main Street", 27));
-            OwnerList.Add(new Owner("Bob", "Burger", "789 Oak Avenue", 42));
-            OwnerList.Add(new Owner("Martin", "Mister", "100 Redwall Abbey", 56));
-            OwnerList.Add(new Owner("Susan", "Sheridan", "200 Mossflower Lane", 63));
-            OwnerList.Add(new Owner("Thomas", "Tinnitus", "404 Woodland Road", 89));
+            foreach (string line in File.ReadLines("owners.csv"))
+            {
+                var split = line.Split(',');
+                string fn = split[0];
+                string ln = split[1];
+                string address = split[2];
+                int ownerId = Convert.ToInt32(split[3]);
+                Owner o = new Owner(fn, ln, address, ownerId);
+                OwnerList.Add(o);
+            }
 
             VetList.Add(new Vet("John", "Dolittle", "123 Animal Avenue", 101));
             VetList.Add(new Vet("James", "Herriot", "456 Yorkshire Road", 102));
