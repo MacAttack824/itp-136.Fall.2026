@@ -15,10 +15,11 @@ namespace ITP._136.FinalProject
             PetId = petId;
         }
 
-        public int PetId { get; set; }
+
         public string PetName { get; set; }
         public string PetSpecies { get; set; }
         public Owner PetOwner { get; set; }
+        public int PetId { get; set; }
 
     }
 }

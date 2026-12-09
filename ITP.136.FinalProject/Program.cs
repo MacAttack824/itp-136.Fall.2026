@@ -11,41 +11,13 @@
 
         static void Main(string[] args)
         {
-            // List<Owner> OwnerList = new List<Owner>();              // declare new empty list of Owner objects
+            List<Owner> OwnerList = new List<Owner>();              // declare new empty list of Owner objects
             List<Vet> VetList = new List<Vet>();                    // declare new empty list of Vet objects
             List<Pet> PetList = new List<Pet>();                    // declare new empty list of Pet objects
             List<Appointment> ApptList = new List<Appointment>();   // declare new empty list of Appointment objects
 
             // sample data easier to see program work without user entering a LOT of data
-            List<Owner> OwnerList = new List<Owner>();
-
-            foreach (string line in File.ReadLines("owners.csv"))
-            {
-                var split = line.Split(',');
-                string fn = split[0];
-                string ln = split[1];
-                string address = split[2];
-                int ownerId = Convert.ToInt32(split[3]);
-                Owner o = new Owner(fn, ln, address, ownerId);
-                OwnerList.Add(o);
-            }
-
-            VetList.Add(new Vet("John", "Dolittle", "123 Animal Avenue", 101));
-            VetList.Add(new Vet("James", "Herriot", "456 Yorkshire Road", 102));
-            VetList.Add(new Vet("Abbess", "Germaine", "100 Abbey Lane", 103));
-            VetList.Add(new Vet("Brother", "Methuselah", "200 Mossflower Road", 104));
-
-            PetList.Add(new Pet("Binky", "Dog", 201, OwnerList[0]));    // retrieves an existing Owner reference using the list index
-            PetList.Add(new Pet("Obe", "Bird", 202, OwnerList[1]));
-            PetList.Add(new Pet("Whiskers", "Cat", 203, OwnerList[2]));
-            PetList.Add(new Pet("Matthias", "Mouse", 204, OwnerList[3]));
-            PetList.Add(new Pet("Rocky", "Dog", 205, OwnerList[0]));
-
-            ApptList.Add(new Appointment(1001, new DateTime(2026, 12, 15, 9, 30, 0), PetList[0], VetList[0], "Annual examination")); // list indexes point to appropriate reference
-            ApptList.Add(new Appointment(1002, new DateTime(2026, 12, 10, 14, 0, 0), PetList[1], VetList[2], "Vaccinations"));
-            ApptList.Add(new Appointment(1003, new DateTime(2026, 12, 18, 11, 15, 0), PetList[2], VetList[1], "Dental examination"));
-            ApptList.Add(new Appointment(1004, new DateTime(2026, 12, 8, 10, 45, 0), PetList[0], VetList[3], "Follow-up examination"));
-            ApptList.Add(new Appointment(1005, new DateTime(2026, 12, 10, 15, 30, 0), PetList[1], VetList[0], "Ear infection"));
+            PopulateSampleData(OwnerList, PetList, VetList, ApptList); // used recently learned idea of importing files and data from a .csv
 
             WelcomePrompt();
 
@@ -114,7 +86,7 @@
 
             for (int y = 0; y < petCount; y++) // iterates through user defined number
             {
-                Owner? petOwner = null; // declares a nullable Owner reference variable, null until while loop completes
+                Owner? petOwner = null; // declares a nullable Owner reference variable
 
                 WriteLine("Please Enter the Pet's name: ");
                 string petName = ReadLine();
@@ -128,22 +100,8 @@
                 DisplayOwners(OwnerList); // display all owners to choose id
                 int ownerId = ValidateInt();
 
-                while (petOwner == null) // loops until petOwner has an object reference
-                {
-                    foreach (Owner o in OwnerList) // loops through OwnerList
-                    {
-                        if (o.OwnerId == ownerId) // if the owner's ID matches the user's entered ID,
-                        {
-                            WriteLine(o.FirstName + " " + o.LastName);  // display that owner's name.
-                            petOwner = o;       // assigns the reference of the existing Owner object to petOwner.
-                        }
-                    }
-                    if (petOwner == null) // if petOwner is still null after foreach loop, prompts another iteration of entering data and rerunning the while loop
-                    {
-                        WriteLine("Please enter a valid owner ID: ");
-                        ownerId = ValidateInt();
-                    }
-                }
+                petOwner = FindOwner(OwnerList, ownerId);
+
                 Pet p = new Pet(petName, petSpecies, petId, petOwner); // creates new Pet object
                 PetList.Add(p); // adds Pet object to existing list
                 WriteLine($"*** Pet {p.PetName} belonging to {p.PetOwner.FirstName} {p.PetOwner.LastName} successfully added"); // confirms the addition to the list
@@ -151,15 +109,14 @@
         }
 
         static void PopulateAppt(List<Appointment> ApptList, List<Pet> PetList, List<Vet> VetList) // creates new appointments by linking existing Pet and Vet objects with user input
-            // (int apptID, DateTime apptDateTime, Pet apptPet, Vet apptVet, string apptReason)
         {
             WriteLine("How many Appointments do you need to create? ");
             int apptCount = ValidateInt(); // variable to add corresponding number of appointments
 
             for (int z = 0; z < apptCount; z++) // loop to go through each addition of new Appt object
             {
-                Pet? apptPet = null; // declares a nullable Pet reference variable, null until while loop completes 
-                Vet? apptVet = null; // declares a nullable Vet reference variable, null until while loop completes
+                Pet? apptPet = null; // declares a nullable Pet reference variable
+                Vet? apptVet = null; // declares a nullable Vet reference variable
 
                 int apptID = ApptList.Max(a => a.ApptID) + 1; // adds one to the max existing apptID for next appointment
 
@@ -168,45 +125,17 @@
 
                 WriteLine("Please enter the Pet for the appointment: ");
                 DisplayPets(PetList); // displays a list of existing pets
+
                 int petId = ValidateInt(); // assigns local scope int petId, held to match the list of shown pets in the foreach loop
 
-                while (apptPet == null) // repeats until apptPet references an existing Pet object
-                {
-                    foreach (Pet p in PetList) // loops through Pet objects in List
-                    {
-                        if (p.PetId == petId) // compares user input to existing p.PetId
-                        {
-                            WriteLine($"*** Pet {p.PetName} confirmed");  // Displays the pet name for appointment
-                            apptPet = p; // assigns looped matched referenced 'p' object to apptPet
-                        }
-                    }
-                    if (apptPet == null) // if apptPet = p was not assigned in previous foreach loop, prompts user for data entry again
-                    {
-                        WriteLine("Please enter a valid Pet ID: ");
-                        petId = ValidateInt();
-                    }
-                }
+                apptPet = FindPet(PetList, petId);
 
                 WriteLine("Please enter the Vet for the Pet appointment: ");
                 DisplayVets(VetList); // displays the list of existing Vets
-                int vetId = ValidateInt(); // assigns local scope int VetId, held to match the list of shown vets in the foreach loop
+                int empId = ValidateInt(); // assigns local scope int VetId, held to match the list of shown vets in the foreach loop
 
-                while (apptVet == null) // repeats until apptVet references an existing Vet object
-                {
-                    foreach (Vet v in VetList) // loops through Vet objects in List
-                    {
-                        if (v.EmpId == vetId) // compares user input to existing v.EmpId
-                        {
-                            apptVet = v;
-                            WriteLine($"*** Confirmed {v.FirstName} {v.LastName}");  // displays the Vet Name
-                        }
-                    }
-                    if (apptVet == null) // apptVet = v was not assigned in previous foreach loop, prompts user for data entry again
-                    {
-                        WriteLine("Please enter a valid Vet ID: ");
-                        vetId = ValidateInt();
-                    }
-                }
+                apptVet = FindVet(VetList, empId);
+
                 WriteLine("Please enter the reason for the visit: "); // enter a string of characters for visit reason
                 string apptReason = ReadLine();
 
@@ -215,9 +144,6 @@
                 WriteLine($"*** Pet {a.ApptPet.PetName} confirmed for {a.ApptDateTime} for {apptReason} "); // confirms pet name, dateTime, and reason for visit
             }
         }
-
-
-
 
         static int ValidateInt() // method for validating integer input from user
         {
@@ -232,6 +158,7 @@
                 valid = int.TryParse(integer, out validInt);
             }
             return validInt; // returns a valid integer
+
         }
         static DateTime ValidateDate()   // Validates date entered best approach is MM-dd-yyyy hh:mm format
         {
@@ -247,10 +174,6 @@
             }
             return apptDate; // returns DateTime apptDate to method that called it
         }
-
-
-
-
 
         static void DisplayPets(List<Pet> PetList) // display all pets and their associated owner information using PetOwner property 
         {
@@ -359,6 +282,135 @@
                     WriteLine($"Please enter a smaller integer. Exception caught : {e.Message}");
                 }
             }
+        }
+
+        static void PopulateSampleData(List<Owner> OwnerList, List<Pet> PetList, List<Vet> VetList, List<Appointment> ApptList)
+        {
+
+            foreach (string line in File.ReadLines("owners.csv")) // populate owner sample data
+            {
+                var split = line.Split(',');
+                string fn = split[0];
+                string ln = split[1];
+                string address = split[2];
+                int ownerId = Convert.ToInt32(split[3]);
+                Owner o = new Owner(fn, ln, address, ownerId);
+                OwnerList.Add(o);
+            }
+
+            foreach (string line in File.ReadLines("vets.csv")) // populate vet sample data
+            {
+                var split = line.Split(',');
+                string fn = split[0];
+                string ln = split[1];
+                string address = split[2];
+                int empId = Convert.ToInt32(split[3]);
+                Vet v = new Vet(fn, ln, address, empId);
+                VetList.Add(v);
+            }
+
+            foreach (string line in File.ReadLines("pets.csv")) // populate pet sample data
+            {
+                var split = line.Split(',');
+                string petName = split[0];
+
+                string petSpecies = split[1];
+
+                int petId = Convert.ToInt32(split[2]);
+
+                int ownerId = Convert.ToInt32(split[3]);
+                Owner petOwner = FindOwner(OwnerList, ownerId);
+
+                Pet p = new Pet(petName, petSpecies, petId, petOwner); // creates new Pet object
+                PetList.Add(p); // adds Pet object to existing list
+            }
+
+            foreach (string line in File.ReadLines("appointments.csv")) // populate appointment sample data
+            {
+                var split = line.Split(',');
+                int apptID = Convert.ToInt32(split[0]);
+
+                DateTime apptDateTime = Convert.ToDateTime(split[1]);
+
+                int petId = Convert.ToInt32(split[2]);
+                Pet apptPet = FindPet(PetList, petId);
+
+                int empId = Convert.ToInt32(split[3]);
+                Vet apptVet = FindVet(VetList, empId);
+
+                string apptReason = split[4];
+
+                Appointment a = new Appointment(apptID, apptDateTime, apptPet, apptVet, apptReason); // creates new sample appointment object
+                ApptList.Add(a); // adds appointment object to existing list
+            }
+        }
+
+
+        static Owner FindOwner(List<Owner> OwnerList, int ownerId) // found I was using a foreach loop often and made it a method
+            // searches for an owner to reference pet object
+        {
+            Owner? petOwner = null;
+            while (petOwner == null) // loops until petOwner has an object reference
+            {
+                foreach (Owner o in OwnerList) // loops through OwnerList
+                {
+                    if (o.OwnerId == ownerId) // if the owner's ID matches the user's entered ID
+                    {
+                        petOwner = o; // assigns the reference of the existing Owner object to petOwner.
+                        break;
+                    }
+                }
+                if (petOwner == null)
+                {
+                    WriteLine("Enter a valid Owner ID please");
+                    ownerId = ValidateInt();
+                }
+            }
+            return petOwner;
+        }
+
+        static Vet FindVet(List<Vet> VetList, int empId) // searches for vet id
+        {
+            Vet? foundVet = null;
+             while (foundVet == null) // repeats until apptVet references an existing Vet object
+             {
+                foreach (Vet v in VetList) // loops through Vet objects in List
+                {
+                    if (v.EmpId == empId) // compares user input to existing v.EmpId
+                    {
+                        foundVet = v;
+                        break;
+                    }
+                }
+                if (foundVet == null) // apptVet = v was not assigned in previous foreach loop, prompts user for data entry again
+                {
+                    WriteLine("Enter a valid Vet ID please");
+                    empId = ValidateInt();
+                }
+             }
+            return foundVet;
+        }
+
+        static Pet FindPet(List<Pet> PetList, int petId) // searches for a pet id
+        {
+            Pet? foundPet = null;
+            while (foundPet == null) // repeats until apptPet references an existing Pet object
+            {
+                foreach (Pet p in PetList) // loops through Pet objects in List
+                {
+                    if (p.PetId == petId) // compares user input to existing p.PetId
+                    {
+                        foundPet = p; // assigns looped matched referenced 'p' object to apptPet
+                        break;
+                    }
+                }
+                if (foundPet == null) // if apptPet = p was not assigned in previous foreach loop, prompts user for data entry
+                {
+                    WriteLine("Enter a valid Pet ID please");
+                    petId = ValidateInt();
+                }
+            }
+            return foundPet;
         }
     }
 }
