@@ -284,9 +284,8 @@
             }
         }
 
-        static void PopulateSampleData(List<Owner> OwnerList, List<Pet> PetList, List<Vet> VetList, List<Appointment> ApptList)
+        static void PopulateSampleData(List<Owner> OwnerList, List<Pet> PetList, List<Vet> VetList, List<Appointment> ApptList) // use .csv files to read in sample data
         {
-
             foreach (string line in File.ReadLines("owners.csv")) // populate owner sample data
             {
                 var split = line.Split(',');
@@ -294,6 +293,7 @@
                 string ln = split[1];
                 string address = split[2];
                 int ownerId = Convert.ToInt32(split[3]);
+
                 Owner o = new Owner(fn, ln, address, ownerId);
                 OwnerList.Add(o);
             }
@@ -305,6 +305,7 @@
                 string ln = split[1];
                 string address = split[2];
                 int empId = Convert.ToInt32(split[3]);
+
                 Vet v = new Vet(fn, ln, address, empId);
                 VetList.Add(v);
             }
@@ -345,7 +346,6 @@
             }
         }
 
-
         static Owner FindOwner(List<Owner> OwnerList, int ownerId) // found I was using a foreach loop often and made it a method
             // searches for an owner to reference pet object
         {
@@ -357,7 +357,7 @@
                     if (o.OwnerId == ownerId) // if the owner's ID matches the user's entered ID
                     {
                         petOwner = o; // assigns the reference of the existing Owner object to petOwner.
-                        break;
+                        break; // matching object found; no further searching required
                     }
                 }
                 if (petOwner == null)
@@ -366,42 +366,42 @@
                     ownerId = ValidateInt();
                 }
             }
-            return petOwner;
+            return petOwner; // returns the Owner ownerId
         }
 
         static Vet FindVet(List<Vet> VetList, int empId) // searches for vet id
         {
             Vet? foundVet = null;
-             while (foundVet == null) // repeats until apptVet references an existing Vet object
-             {
+             while (foundVet == null) // repeats until foundVet references an existing Vet object
+            {
                 foreach (Vet v in VetList) // loops through Vet objects in List
                 {
                     if (v.EmpId == empId) // compares user input to existing v.EmpId
                     {
                         foundVet = v;
-                        break;
+                        break; // matching object found; no further searching required
                     }
                 }
-                if (foundVet == null) // apptVet = v was not assigned in previous foreach loop, prompts user for data entry again
+                if (foundVet == null) // foundVet = v was not assigned in previous foreach loop, prompts user for data entry again
                 {
                     WriteLine("Enter a valid Vet ID please");
                     empId = ValidateInt();
                 }
              }
-            return foundVet;
+            return foundVet; // returns the Vet empId
         }
 
         static Pet FindPet(List<Pet> PetList, int petId) // searches for a pet id
         {
             Pet? foundPet = null;
-            while (foundPet == null) // repeats until apptPet references an existing Pet object
+            while (foundPet == null) // repeats until foundPet references an existing Pet object
             {
                 foreach (Pet p in PetList) // loops through Pet objects in List
                 {
-                    if (p.PetId == petId) // compares user input to existing p.PetId
+                    if (p.PetId == petId) // compares user input to existing p.PetId or imported data
                     {
-                        foundPet = p; // assigns looped matched referenced 'p' object to apptPet
-                        break;
+                        foundPet = p; // assigns looped matched referenced 'p' object to foundPet
+                        break; // matching object found; no further searching required
                     }
                 }
                 if (foundPet == null) // if apptPet = p was not assigned in previous foreach loop, prompts user for data entry
@@ -410,7 +410,7 @@
                     petId = ValidateInt();
                 }
             }
-            return foundPet;
+            return foundPet; // returns the petId
         }
     }
 }
